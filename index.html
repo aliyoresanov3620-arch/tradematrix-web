@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TradeMatrix Pro — Savdo jurnali va analitika</title>
+<meta name="description" content="Treyderlar uchun savdo jurnali: bitimlaringizni yozing, equity egri chizig'i va statistikani real vaqtda ko'ring. Web, Android, iOS, Windows va macOS uchun.">
+<meta name="theme-color" content="#080810">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TradeMatrix">
+
+<!-- Display + mono faces (graceful system fallback) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#080810; --bg-2:#0c0c18; --panel:#101020; --panel-2:#15152a;
+    --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+    --text:#ECECF3; --muted:#8A8AA0; --muted-2:#5b5b76;
+    --violet:#7c3aed; --violet-2:#a78bfa; --teal:#00d4aa;
+    --display:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --r:16px; --r-lg:22px;
+    --maxw:1080px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text); font-family:var(--body);
+    line-height:1.5; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:var(--mono)}
+  .grad-text{background:linear-gradient(100deg,var(--violet-2),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    height:58px;padding:0 max(16px,env(safe-area-inset-left));
+    background:rgba(8,8,16,.72);backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:-.3px}
+  .brand .glyph{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--violet),var(--teal));
+    position:relative;flex-shrink:0;box-shadow:0 4px 14px rgba(124,58,237,.35)}
+  .brand .glyph::after{content:"";position:absolute;inset:0;border-radius:9px;
+    background:url("icon-512.png") center/cover}
+  .brand b{color:var(--violet-2);font-weight:700}
+  .nav-cta{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--muted);
+    border:1px solid var(--line-2);padding:8px 14px;border-radius:10px;transition:.18s}
+  .nav-cta:hover{color:var(--text);border-color:var(--violet)}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative;padding:64px 0 40px;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:2px;
+    text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:9px;margin-bottom:20px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--teal),transparent)}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,6.4vw,56px);line-height:1.04;
+    letter-spacing:-1.5px;margin-bottom:18px}
+  .lead{font-size:clamp(15px,2.4vw,17px);color:var(--muted);max-width:30em;margin-bottom:30px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{font-family:var(--body);font-weight:700;font-size:14.5px;cursor:pointer;border:none;
+    display:inline-flex;align-items:center;gap:9px;padding:14px 22px;border-radius:13px;transition:.18s;white-space:nowrap}
+  .btn svg{width:18px;height:18px}
+  .btn-primary{color:#fff;background:linear-gradient(135deg,var(--violet),#5b21b6);
+    box-shadow:0 10px 30px rgba(124,58,237,.42),inset 0 1px 0 rgba(255,255,255,.18)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(124,58,237,.5)}
+  .btn-primary:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+  .btn-ghost{color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--line-2)}
+  .btn-ghost:hover{border-color:var(--violet-2);background:rgba(255,255,255,.07)}
+  .status-pill{display:inline-flex;align-items:center;gap:8px;margin-top:22px;
+    font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--muted);
+    padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+  .status-pill .led{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+
+  /* ---------- HERO SIGNATURE (equity curve) ---------- */
+  .viz{position:relative;border:1px solid var(--line);border-radius:var(--r-lg);
+    background:radial-gradient(120% 90% at 70% 0%,rgba(124,58,237,.16),transparent 60%),var(--bg-2);
+    padding:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .viz-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .viz-head .t{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.5px}
+  .viz-head .pnl{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--teal)}
+  .chart{width:100%;height:200px;display:block}
+  .chart-path{fill:none;stroke:url(#tmgrad);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .chart-area{fill:url(#tmfill);opacity:.9}
+  .chart-dot{fill:var(--teal);filter:drop-shadow(0 0 6px var(--teal))}
+  .viz-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+  .stat .k{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2)}
+  .stat .v{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-.5px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .stat .v.up{color:var(--teal)} .stat .v.dn{color:#ff6b6b}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  .chip{font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px solid var(--line);
+    padding:5px 10px;border-radius:999px;display:flex;align-items:center;gap:6px}
+  .chip svg{width:13px;height:13px;opacity:.8}
+
+  /* ---------- SECTION SHELL ---------- */
+  section.block{padding:56px 0}
+  .sec-head{margin-bottom:30px}
+  .sec-kicker{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--violet-2);margin-bottom:12px}
+  .sec-title{font-family:var(--display);font-weight:700;font-size:clamp(24px,4vw,34px);letter-spacing:-.8px}
+  .sec-sub{color:var(--muted);font-size:15px;margin-top:10px;max-width:46ch}
+
+  /* ---------- DOWNLOAD GRID ---------- */
+  .dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .dl{position:relative;background:linear-gradient(180deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line);border-radius:var(--r);padding:20px 18px 18px;
+    display:flex;flex-direction:column;gap:4px;transition:.2s}
+  .dl:hover{border-color:var(--line-2);transform:translateY(-3px)}
+  .dl.feat{border-color:rgba(124,58,237,.4);background:linear-gradient(180deg,rgba(124,58,237,.10),var(--bg-2))}
+  .dl .os{width:40px;height:40px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .dl .os svg{width:22px;height:22px;fill:var(--text)}
+  .dl h3{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:-.3px}
+  .dl .fmt{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .dl .act{margin-top:14px}
+  .dl .act .btn{width:100%;justify-content:center;padding:11px 14px;font-size:13.5px}
+  .dl .soon{display:inline-flex;align-items:center;gap:7px;width:100%;justify-content:center;
+    font-family:var(--mono);font-size:12px;font-weight:600;color:var(--muted);
+    padding:11px 14px;border:1px dashed var(--line-2);border-radius:13px;cursor:default}
+  .badge-feat{position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:9px;font-weight:600;
+    letter-spacing:1px;text-transform:uppercase;color:var(--teal);
+    border:1px solid rgba(0,212,170,.35);background:rgba(0,212,170,.08);padding:3px 8px;border-radius:999px}
+  .dl .help{font-family:var(--mono);font-size:11px;color:var(--violet-2);margin-top:10px;cursor:pointer;
+    background:none;border:none;text-align:left;padding:0}
+  .dl .help:hover{text-decoration:underline}
+
+  /* ---------- FEATURES ---------- */
+  .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .fcard{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:22px 20px}
+  .fcard .ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.25);margin-bottom:14px}
+  .fcard .ic svg{width:19px;height:19px;stroke:var(--violet-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .fcard h4{font-family:var(--display);font-weight:600;font-size:15.5px;letter-spacing:-.2px;margin-bottom:6px}
+  .fcard p{font-size:13.5px;color:var(--muted);line-height:1.6}
+
+  /* ---------- INSTALL HELP ---------- */
+  .acc{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--bg-2)}
+  .acc details{border-bottom:1px solid var(--line)}
+  .acc details:last-child{border-bottom:none}
+  .acc summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:11px;
+    font-family:var(--display);font-weight:600;font-size:14.5px}
+  .acc summary::-webkit-details-marker{display:none}
+  .acc summary .os{width:26px;height:26px;border-radius:7px;background:var(--panel-2);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .acc summary .os svg{width:15px;height:15px;fill:var(--muted)}
+  .acc summary .chev{margin-left:auto;color:var(--muted);transition:.2s}
+  .acc details[open] summary .chev{transform:rotate(180deg)}
+  .acc .body{padding:0 18px 18px 55px;color:var(--muted);font-size:13.5px;line-height:1.7}
+  .acc .body ol{margin:0;padding-left:18px} .acc .body li{margin-bottom:6px}
+  .acc .body code{font-family:var(--mono);font-size:12px;color:var(--teal);background:var(--panel);padding:1px 6px;border-radius:5px}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--line);padding:30px 0 calc(34px + env(safe-area-inset-bottom));margin-top:30px}
+  .foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+    font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+  .foot a:hover{color:var(--muted)}
+
+  /* ---------- TOAST + iOS SHEET ---------- */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:var(--panel-2);border:1px solid var(--line-2);color:var(--text);
+    padding:12px 18px;border-radius:13px;font-size:13.5px;font-weight:600;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .sheet-bg{position:fixed;inset:0;background:rgba(4,4,10,.6);backdrop-filter:blur(6px);
+    display:none;align-items:flex-end;justify-content:center;z-index:95;padding:0}
+  .sheet-bg.open{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line-2);border-bottom:none;
+    border-radius:22px 22px 0 0;width:100%;max-width:var(--maxw);padding:26px 22px calc(30px + env(safe-area-inset-bottom));
+    animation:up .28s ease}
+  @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .sheet h3{font-family:var(--display);font-weight:700;font-size:18px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+  .sheet p{color:var(--muted);font-size:13.5px;line-height:1.7;margin-bottom:14px}
+  .sheet ol{color:var(--text);font-size:14px;line-height:1.9;padding-left:20px;margin-bottom:18px}
+  .sheet .ios-share{display:inline-flex;width:20px;height:20px;vertical-align:-4px;fill:var(--violet-2)}
+  .sheet .close{width:100%;justify-content:center}
+
+  @media(max-width:760px){
+    .hero{padding:40px 0 24px}
+    .hero-grid{grid-template-columns:1fr;gap:30px}
+    .viz{order:2}
+    .cta-row .btn{flex:1;justify-content:center}
+    section.block{padding:42px 0}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="#top"><span class="glyph"></span>Trade<b>Matrix</b> Pro</a>
+  <a class="nav-cta" href="app.html">Dashboardni ochish →</a>
+</nav>
+
+<div id="top"></div>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">Savdo jurnali · Analitika</div>
+      <h1>Har bir savdoni kuzating.<br>Natijani <span class="grad-text">o'stiring.</span></h1>
+      <p class="lead">TradeMatrix Pro — treyderlar uchun savdo jurnali. Bitimlaringizni yozing, equity egri chizig'i va statistikani real vaqtda ko'ring, ma'lumotlar barcha qurilmada bulutda sinxron bo'ladi.</p>
+      <div class="cta-row">
+        <button class="btn btn-primary" id="installBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Web ilovani o'rnatish
+        </button>
+        <a class="btn btn-ghost" href="app.html">Dashboardni ochish</a>
+      </div>
+      <div class="status-pill" id="statusPill"><span class="led"></span><span id="statusText">PWA tayyor — bir bosishda o'rnating</span></div>
+    </div>
+
+    <!-- SIGNATURE: self-drawing equity curve -->
+    <div class="viz">
+      <div class="viz-head">
+        <span class="t mono">EQUITY · 30 KUN</span>
+        <span class="pnl mono" id="vizPnl">+0.0%</span>
+      </div>
+      <svg class="chart" id="equity" viewBox="0 0 520 200" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="tmgrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#00d4aa"/>
+          </linearGradient>
+          <linearGradient id="tmfill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7c3aed" stop-opacity=".28"/>
+            <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path class="chart-area" id="eqArea"></path>
+        <path class="chart-path" id="eqLine"></path>
+        <circle class="chart-dot" id="eqDot" r="4.5"></circle>
+      </svg>
+      <div class="viz-stats">
+        <div class="stat"><div class="k">Win-rate</div><div class="v up">68%</div></div>
+        <div class="stat"><div class="k">Bitimlar</div><div class="v">142</div></div>
+        <div class="stat"><div class="k">Profit factor</div><div class="v up">2.4</div></div>
+      </div>
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Skrinshot ilova qilish</span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/></svg>Bulut sinxron</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== DOWNLOADS ===================== -->
+<section class="block" id="download">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Yuklab olish</div>
+      <h2 class="sec-title">Istalgan qurilmada</h2>
+      <p class="sec-sub">Brauzerda darhol o'rnating yoki platforma uchun ilovani yuklab oling. Hamma versiya bitta hisob va bitta bulut bilan ishlaydi.</p>
+    </div>
+    <div class="dl-grid" id="dlGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== FEATURES ===================== -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Imkoniyatlar</div>
+      <h2 class="sec-title">Treyderga kerak bo'lgan hamma narsa</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="m4 15 4-4 4 3 6-7"/></svg></div>
+        <h4>Savdo jurnali</h4>
+        <p>Har bir bitim: narx, hajm, kirish sababi va natija. Skrinshot biriktiring, keyin tahlil qiling.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 3-3 3 2 4-5"/></svg></div>
+        <h4>Equity va statistika</h4>
+        <p>Equity egri chizig'i, win-rate, profit factor va P&L — interaktiv grafiklarda jonli ko'rsatiladi.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/></svg></div>
+        <h4>Bulutli sinxron</h4>
+        <p>Ma'lumotlaringiz avtomatik bulutda saqlanadi — telefon, planshet va kompyuterda bir xil ko'rinadi.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div>
+        <h4>Oflayn ishlaydi</h4>
+        <p>O'rnatilgandan keyin ilova internetsiz ham ochiladi. Aloqa tiklanganda ma'lumot o'zi sinxron bo'ladi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== INSTALL HELP ===================== -->
+<section class="block" id="help">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">O'rnatish yo'riqnomasi</div>
+      <h2 class="sec-title">Qurilmangizga qarab</h2>
+    </div>
+    <div class="acc">
+      <details open>
+        <summary><span class="os" data-os="android"></span>Android (Chrome)<span class="chev">▾</span></summary>
+        <div class="body"><ol>
+          <li>Yuqoridagi <b>“Web ilovani o'rnatish”</b> tugmasini bosing.</li>
+          <li>Yoki Chrome menyusi (⋮) → <code>Ilovani o'rnatish</code> / <code>Add to Home screen</code>.</li>
+          <li>Ilova bosh ekranda alohida ikonka bo'lib chiqadi va to'liq ekranda ochiladi.</li>
+        </ol></div>
+      </details>
+      <details>
+        <summary><span class="os" data-os="apple"></span>iPhone / iPad (Safari)<span class="chev">▾</span></summary>
+        <div class="body"><ol>
+          <li>Sahifani <b>Safari</b>da oching (Chrome'da emas).</li>
+          <li>Pastdagi <b>Ulashish</b> tugmasini bosing.</li>
+          <li><code>Bosh ekranga qo'shish</code> (Add to Home Screen) ni tanlang → <b>Qo'shish</b>.</li>
+        </ol></div>
+      </details>
+      <details>
+        <summary><span class="os" data-os="windows"></span>Windows (Chrome / Edge)<span class="chev">▾</span></summary>
+        <div class="body"><ol>
+          <li>Manzil satrining o'ng tomonidagi <b>o'rnatish</b> ikonkasini bosing.</li>
+          <li>Yoki menyu → <code>Apps</code> → <code>Install this site as an app</code>.</li>
+          <li>Ilova alohida oynada, Start menyu va vazifalar panelida paydo bo'ladi.</li>
+        </ol></div>
+      </details>
+      <details>
+        <summary><span class="os" data-os="apple"></span>macOS (Safari 17+ / Chrome)<span class="chev">▾</span></summary>
+        <div class="body"><ol>
+          <li>Safari'da <code>File → Add to Dock</code>, yoki Chrome'da o'rnatish ikonkasi.</li>
+          <li>Ilova Dock va Launchpad'da alohida dastur bo'lib turadi.</li>
+        </ol></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 TradeMatrix Pro</span>
+    <span><a href="app.html">Dashboard</a> · <a href="#download">Yuklab olish</a> · <a href="#help">Yordam</a></span>
+  </div>
+</footer>
+
+<!-- iOS install sheet -->
+<div class="sheet-bg" id="iosSheet">
+  <div class="sheet">
+    <h3><span class="os" style="display:inline-flex;width:24px;height:24px"></span>iPhone'ga o'rnatish</h3>
+    <p>iOS'da o'rnatish Safari orqali amalga oshiriladi:</p>
+    <ol>
+      <li>Pastdagi <svg class="ios-share" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <b>Ulashish</b> tugmasini bosing</li>
+      <li><b>Bosh ekranga qo'shish</b> ni tanlang</li>
+      <li>O'ng yuqoridagi <b>Qo'shish</b> ni bosing</li>
+    </ol>
+    <button class="btn btn-ghost close" onclick="document.getElementById('iosSheet').classList.remove('open')">Yopish</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ---------- platform SVG icons ---------- */
+const OS = {
+  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"/></svg>',
+  android:'<svg viewBox="0 0 24 24"><path d="M6 9v8a1 1 0 0 0 1 1h1v3a1 1 0 0 0 2 0v-3h4v3a1 1 0 0 0 2 0v-3h1a1 1 0 0 0 1-1V9H6zM4.5 9A1.5 1.5 0 0 0 3 10.5v4a1.5 1.5 0 0 0 3 0v-4A1.5 1.5 0 0 0 4.5 9zm15 0A1.5 1.5 0 0 0 18 10.5v4a1.5 1.5 0 0 0 3 0v-4A1.5 1.5 0 0 0 19.5 9zM15.6 2.8l1.1-1.6a.3.3 0 0 0-.5-.3l-1.1 1.7A6.5 6.5 0 0 0 12 2c-1.1 0-2.2.2-3.1.6L7.8.9a.3.3 0 1 0-.5.3l1.1 1.6A6 6 0 0 0 6 8h12a6 6 0 0 0-2.4-5.2zM9.5 5.6a.7.7 0 1 1 0-1.4.7.7 0 0 1 0 1.4zm5 0a.7.7 0 1 1 0-1.4.7.7 0 0 1 0 1.4z"/></svg>',
+  apple:'<svg viewBox="0 0 24 24"><path d="M16.4 12.6c0-2 1.6-3 1.7-3a3.6 3.6 0 0 0-2.9-1.6c-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7A4 4 0 0 0 6 10c-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.5 2.2 2.6 2.1 1-.04 1.4-.7 2.7-.7s1.6.7 2.7.6c1.1 0 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4 0-.05-2.2-.85-2.2-3.6zM14.3 6.3c.6-.7 1-1.7.9-2.7-.85.04-1.9.6-2.5 1.3-.55.6-1 1.6-.9 2.6.95.07 1.9-.5 2.5-1.2z"/></svg>',
+  windows:'<svg viewBox="0 0 24 24"><path d="M3 5.5 10.5 4.4v7.1H3V5.5zM11.5 4.3 21 3v8.5h-9.5V4.3zM3 12.5h7.5v7.1L3 18.5v-6zM11.5 12.5H21V21l-9.5-1.3v-7.2z"/></svg>'
+};
+
+/* ---------- DOWNLOAD CONFIG ----------
+   Build qilingach: ready:true qiling va faylni "downloads/" papkasiga tashlang.
+   Tugma avtomatik faollashadi. (Batafsil: BUILD.md) */
+const DOWNLOADS = [
+  { id:'web',     name:'Web ilova',  fmt:'PWA · barcha brauzer', os:'web',     feat:true,  ready:true,  action:'install' },
+  { id:'android', name:'Android',    fmt:'.apk · Android 7+',     os:'android', feat:false, ready:false, file:'downloads/tradematrix.apk' },
+  { id:'ios',     name:'iPhone / iPad', fmt:'.ipa · App Store',    os:'apple',   feat:false, ready:false, action:'ios' },
+  { id:'windows', name:'Windows',    fmt:'.exe · Windows 10/11',  os:'windows', feat:false, ready:false, file:'downloads/TradeMatrix-Setup.exe' },
+  { id:'mac',     name:'macOS',      fmt:'.dmg · Apple Silicon + Intel', os:'apple', feat:false, ready:false, file:'downloads/TradeMatrix.dmg' }
+];
+
+let deferredPrompt = null;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ---------- render download grid ---------- */
+function renderDownloads(){
+  const grid=document.getElementById('dlGrid');
+  grid.innerHTML='';
+  DOWNLOADS.forEach(d=>{
+    const card=document.createElement('div');
+    card.className='dl'+(d.feat?' feat':'');
+    let actHtml;
+    if(d.ready && d.action==='install'){
+      actHtml='<div class="act"><button class="btn btn-primary" data-act="install">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>O\'rnatish</button></div>';
+    } else if(d.ready && d.file){
+      actHtml='<div class="act"><a class="btn btn-primary" href="'+d.file+'" download>Yuklab olish</a></div>';
+    } else if(d.action==='ios'){
+      actHtml='<div class="act"><span class="soon">App Store · tez orada</span></div>'+
+        '<button class="help" data-act="ios">Hozir o\'rnatish (Safari) →</button>';
+    } else {
+      actHtml='<div class="act"><span class="soon">'+
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tez orada</span></div>'+
+        '<button class="help" data-act="install">PWA o\'rnatish (hozir) →</button>';
+    }
+    card.innerHTML =
+      (d.feat?'<span class="badge-feat">Tavsiya</span>':'')+
+      '<div class="os">'+OS[d.os]+'</div>'+
+      '<h3>'+d.name+'</h3>'+
+      '<span class="fmt mono">'+d.fmt+'</span>'+
+      actHtml;
+    grid.appendChild(card);
+  });
+  // wire actions
+  grid.querySelectorAll('[data-act="install"]').forEach(b=>b.addEventListener('click',doInstall));
+  grid.querySelectorAll('[data-act="ios"]').forEach(b=>b.addEventListener('click',()=>document.getElementById('iosSheet').classList.add('open')));
+}
+
+/* ---------- install flow ---------- */
+async function doInstall(){
+  if(isStandalone){ toast('Ilova allaqachon o\'rnatilgan ✓'); return; }
+  if(isIOS){ document.getElementById('iosSheet').classList.add('open'); return; }
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if(outcome==='accepted'){ toast('Ilova o\'rnatilmoqda… ✓'); }
+    deferredPrompt=null;
+    setInstallable(false);
+  } else {
+    toast('Brauzer menyusidan “Ilovani o\'rnatish”ni tanlang');
+    document.getElementById('help').scrollIntoView();
+  }
+}
+
+function setInstallable(can){
+  const btn=document.getElementById('installBtn');
+  const txt=document.getElementById('statusText');
+  const led=document.querySelector('#statusPill .led');
+  if(isStandalone){
+    btn.disabled=true; btn.lastChild.textContent=' Ilova o\'rnatilgan';
+    txt.textContent='Ilova rejimida ishlamoqda ✓'; led.style.background='#00d4aa';
+  } else if(isIOS){
+    txt.textContent='iPhone: Ulashish → Bosh ekranga qo\'shish';
+  } else if(can){
+    txt.textContent='PWA tayyor — bir bosishda o\'rnating'; led.style.background='#00d4aa';
+  } else {
+    txt.textContent='O\'rnatish uchun brauzer menyusidan foydalaning'; led.style.background='#7c3aed';
+  }
+}
+
+window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferredPrompt=e; setInstallable(true); });
+window.addEventListener('appinstalled',()=>{ toast('TradeMatrix Pro o\'rnatildi ✓'); deferredPrompt=null; });
+document.getElementById('installBtn').addEventListener('click',doInstall);
+document.getElementById('iosSheet').addEventListener('click',(e)=>{ if(e.target.id==='iosSheet') e.target.classList.remove('open'); });
+
+/* ---------- accordion OS glyphs ---------- */
+document.querySelectorAll('.os[data-os]').forEach(el=>{ el.innerHTML=OS[el.dataset.os]||''; });
+
+/* ---------- signature: animate equity curve ---------- */
+(function drawEquity(){
+  const W=520,H=200, n=34;
+  // generate an upward, slightly noisy equity series (deterministic-ish)
+  let v=20, pts=[];
+  for(let i=0;i<n;i++){
+    v += (Math.sin(i*0.7)*3) + 2.4 + (Math.random()*4-2);
+    pts.push(v);
+  }
+  const min=Math.min(...pts), max=Math.max(...pts);
+  const X=i=> 6 + i*((W-12)/(n-1));
+  const Y=val=> H-12 - ((val-min)/(max-min))*(H-28);
+  let line='M'+X(0)+' '+Y(pts[0]);
+  for(let i=1;i<n;i++) line+=' L'+X(i)+' '+Y(pts[i]);
+  const area=line+' L'+X(n-1)+' '+H+' L'+X(0)+' '+H+' Z';
+  const lineEl=document.getElementById('eqLine');
+  const areaEl=document.getElementById('eqArea');
+  const dotEl=document.getElementById('eqDot');
+  lineEl.setAttribute('d',line);
+  areaEl.setAttribute('d',area);
+  dotEl.setAttribute('cx',X(n-1)); dotEl.setAttribute('cy',Y(pts[n-1]));
+  // animate stroke draw
+  const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!reduce){
+    const len=lineEl.getTotalLength();
+    lineEl.style.strokeDasharray=len; lineEl.style.strokeDashoffset=len;
+    areaEl.style.opacity=0; dotEl.style.opacity=0;
+    requestAnimationFrame(()=>{
+      lineEl.style.transition='stroke-dashoffset 1.5s ease .2s';
+      areaEl.style.transition='opacity 1s ease 1.1s';
+      dotEl.style.transition='opacity .4s ease 1.5s';
+      lineEl.style.strokeDashoffset=0; areaEl.style.opacity=.9; dotEl.style.opacity=1;
+    });
+  }
+  // pnl readout
+  const pct=(((pts[n-1]-pts[0])/pts[0])*100).toFixed(1);
+  document.getElementById('vizPnl').textContent='+'+pct+'%';
+})();
+
+/* ---------- register service worker ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+
+/* ---------- init ---------- */
+renderDownloads();
+setInstallable(!!deferredPrompt);
+</script>
+</body>
+</html>
